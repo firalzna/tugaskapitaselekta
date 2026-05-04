@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>WebGIS Strasbourg</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    #map {
+      height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    // Koordinat Baltimore
+    var map = L.map('map').setView([39.2904, -76.6122], 13);
+
+    // Basemap OSM
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    // Load GeoJSON with Education Data
+    fetch('data/Tugas_Kapita_Selekta_6.geojson')
+      .then(response => response.json())
+      .then(data => {
+        var geojsonLayer = L.geoJSON(data, {
+          onEachFeature: function (feature, layer) {
+            if (feature.properties) {
+              let popupContent = "<b>Education Data:</b><br><ul style='padding-left: 20px; margin-top: 5px;'>";
+              for (let key in feature.properties) {
+                if (feature.properties[key]) {
+                  popupContent += `<li><b>${key}</b>: ${feature.properties[key]}</li>`;
+                }
+              }
+              popupContent += "</ul>";
+              layer.bindPopup(popupContent);
+            }
+          }
+        }).addTo(map);
+
+        // Automatically zoom to the loaded Baltimore data
+        if (Object.keys(geojsonLayer._layers).length > 0) {
+          map.fitBounds(geojsonLayer.getBounds());
+        }
+      })
+      .catch(error => {
+        console.error("Error loading the GeoJSON data:", error);
+      });
+  </script>
+
+</body>
+
+</html>
